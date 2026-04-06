@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReplyAI ⚡ — Text Like a Pro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg: #0d0d0f;
+      --surface: #18181b;
+      --surface2: #1f1f23;
+      --border: #2a2a30;
+      --accent: #a855f7;
+      --accent2: #7c3aed;
+      --accent-glow: rgba(168,85,247,0.25);
+      --text: #f4f4f5;
+      --muted: #71717a;
+      --chill: #06b6d4;
+      --funny: #f59e0b;
+      --serious: #6366f1;
+      --flirty: #ec4899;
+      --savage: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb1 { width: 500px; height: 500px; background: #a855f7; top: -100px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 400px; height: 400px; background: #06b6d4; bottom: -100px; right: -100px; animation-delay: 3s; }
+    .orb3 { width: 300px; height: 300px; background: #f59e0b; top: 50%; left: 50%; animation-delay: 6s; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(30px, -30px); }
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(13,13,15,0.7);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .logo span { background: linear-gradient(90deg, #a855f7, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .badge-new {
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: white;
+      letter-spacing: 1px;
+    }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(90deg, #a855f7, #06b6d4, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* API KEY */
+    .api-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .api-icon { font-size: 20px; }
+    .api-section input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .api-section input:focus { border-color: var(--accent); }
+    .api-section input::placeholder { color: var(--muted); }
+    .api-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-width: fit-content;
+      font-weight: 500;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #3a3a45; }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* STYLE PILLS */
+    .style-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .style-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .style-btn:hover { border-color: var(--accent); color: var(--text); }
+    .style-btn.active {
+      background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.2));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* TONE BUTTONS */
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .tone-btn {
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .tone-btn .emoji { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+    .tone-btn:hover { transform: translateY(-2px); }
+    .tone-btn[data-tone="chill"]:hover, .tone-btn[data-tone="chill"].active { border-color: var(--chill); background: rgba(6,182,212,0.1); box-shadow: 0 0 16px rgba(6,182,212,0.2); }
+    .tone-btn[data-tone="funny"]:hover, .tone-btn[data-tone="funny"].active { border-color: var(--funny); background: rgba(245,158,11,0.1); box-shadow: 0 0 16px rgba(245,158,11,0.2); }
+    .tone-btn[data-tone="serious"]:hover, .tone-btn[data-tone="serious"].active { border-color: var(--serious); background: rgba(99,102,241,0.1); box-shadow: 0 0 16px rgba(99,102,241,0.2); }
+    .tone-btn[data-tone="flirty"]:hover, .tone-btn[data-tone="flirty"].active { border-color: var(--flirty); background: rgba(236,72,153,0.1); box-shadow: 0 0 16px rgba(236,72,153,0.2); }
+    .tone-btn[data-tone="savage"]:hover, .tone-btn[data-tone="savage"].active { border-color: var(--savage); background: rgba(239,68,68,0.1); box-shadow: 0 0 16px rgba(239,68,68,0.2); }
+    .tone-btn[data-tone="dry"]:hover, .tone-btn[data-tone="dry"].active { border-color: #a3a3a3; background: rgba(163,163,163,0.1); box-shadow: 0 0 16px rgba(163,163,163,0.1); }
+
+    /* INPUT */
+    .chat-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 110px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      line-height: 1.6;
+    }
+    .chat-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .chat-input::placeholder { color: var(--muted); }
+
+    /* GENERATE BUTTON */
+    .gen-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: -0.3px;
+      box-shadow: 0 4px 30px rgba(168,85,247,0.35);
+      margin-top: 16px;
+    }
+    .gen-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(168,85,247,0.5);
+    }
+    .gen-btn:active { transform: translateY(0); }
+    .gen-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* REPLIES */
+    .replies-section { display: none; }
+    .replies-section.visible { display: block; }
+
+    .replies-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .replies-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .regen-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .regen-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .reply-cards { display: flex; flex-direction: column; gap: 12px; }
+
+    .reply-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .reply-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      transition: background 0.2s;
+    }
+    .reply-card[data-type="chill"]::before { background: var(--chill); }
+    .reply-card[data-type="funny"]::before { background: var(--funny); }
+    .reply-card[data-type="serious"]::before { background: var(--serious); }
+    .reply-card[data-type="flirty"]::before { background: var(--flirty); }
+    .reply-card[data-type="savage"]::before { background: var(--savage); }
+    .reply-card[data-type="dry"]::before { background: #a3a3a3; }
+
+    .reply-card:hover {
+      transform: translateX(4px);
+      border-color: #3a3a45;
+    }
+    .reply-card.copied {
+      border-color: #22c55e;
+      background: rgba(34,197,94,0.05);
+    }
+
+    .reply-type {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .reply-text {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .reply-left { flex: 1; }
+
+    .copy-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--text); }
+    .reply-card.copied .copy-btn {
+      background: rgba(34,197,94,0.15);
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+
+    /* LOADING */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+    .loading.visible { display: block; }
+    .loading-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; background: var(--chill); }
+    .dot:nth-child(3) { animation-delay: 0.4s; background: var(--funny); }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .loading p { color: var(--muted); font-size: 0.9rem; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #22c55e;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    footer span { color: var(--accent); }
+
+    /* EXTENDED TONES */
+    .tone-grid.extended {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* CHAR COUNT */
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .char-count { font-size: 0.75rem; color: var(--muted); }
+    .hint { font-size: 0.75rem; color: var(--muted); }
+
+    /* PULSE ANIM on logo */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 10px var(--accent-glow); }
+      50% { box-shadow: 0 0 30px rgba(168,85,247,0.5); }
+    }
+    .logo-icon { animation: pulse-glow 3s ease-in-out infinite; }
+
+    @media (max-width: 500px) {
+      .tone-grid { grid-template-columns: repeat(3, 1fr); }
+      header { padding: 16px 20px; }
+      main { padding: 24px 16px 60px; }
+      .hero h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>ReplyAI</span>
+    </div>
+    <span class="badge-new">MVP v1.0</span>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>Never blank on <br><span class="grad">what to reply</span> again</h1>
+      <p>Paste any message. Get 3 fire replies in your style. Copy. Send. Done. ✅</p>
+    </div>
+
+    <!-- API KEY -->
+    <div class="api-section">
+      <span class="api-icon">🔑</span>
+      <span class="api-label">OpenAI Key</span>
+      <input type="password" id="apiKey" placeholder="sk-... (your key stays in browser only)" autocomplete="off" />
+    </div>
+
+    <!-- STEP 1: TEXTING STYLE -->
+    <div class="card">
+      <div class="card-title">🧬 Step 1 — Your texting style</div>
+      <div class="style-grid">
+        <button class="style-btn active" data-style="short">Short & casual 🤏</button>
+        <button class="style-btn" data-style="emojis">Emoji heavy 😂🔥</button>
+        <button class="style-btn" data-style="proper">Proper English 📝</button>
+        <button class="style-btn" data-style="gen-z">Gen Z slang 💀</button>
+        <button class="style-btn" data-style="lowkey">Lowkey vibes 🌙</button>
+        <button class="style-btn" data-style="savage">No filter 🔥</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: TONE -->
+    <div class="card">
+      <div class="card-title">🎭 Step 2 — Pick your tone</div>
+      <div class="tone-grid" id="toneGrid">
+        <button class="tone-btn active" data-tone="chill">
+          <span class="emoji">😎</span> Chill
+        </button>
+        <button class="tone-btn" data-tone="funny">
+          <span class="emoji">😂</span> Funny
+        </button>
+        <button class="tone-btn" data-tone="serious">
+          <span class="emoji">🧠</span> Serious
+        </button>
+        <button class="tone-btn" data-tone="flirty">
+          <span class="emoji">😉</span> Flirty
+        </button>
+        <button class="tone-btn" data-tone="savage">
+          <span class="emoji">💀</span> Savage
+        </button>
+        <button class="tone-btn" data-tone="dry">
+          <span class="emoji">🥱</span> Dry
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: INPUT -->
+    <div class="card">
+      <div class="card-title">💬 Step 3 — Paste the message you received</div>
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        placeholder="e.g. hey, are you coming to the party tonight? 🎉"
+        maxlength="500"
+      ></textarea>
+      <div class="input-footer">
+        <span class="hint">💡 Paste the exact message you want to reply to</span>
+        <span class="char-count"><span id="charCount">0</span>/500</span>
+      </div>
+      <button class="gen-btn" id="genBtn" onclick="generateReplies()">
+        ⚡ Generate My Replies
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading" id="loading">
+      <div class="loading-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <p>Cooking up fire replies... 🔥</p>
+    </div>
+
+    <!-- REPLIES -->
+    <div class="replies-section" id="repliesSection">
+      <div class="replies-header">
+        <span class="replies-label">✨ Your replies</span>
+        <button class="regen-btn" onclick="generateReplies()">
+          🔁 Try again
+        </button>
+      </div>
+      <div class="reply-cards" id="replyCards"></div>
+    </div>
+
+  </main>
+
+  <footer>
+    Made with ❤️ by <span>ReplyAI</span> — text like a pro ⚡
+  </footer>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script>
+  // STATE
+  let selectedStyle = 'short';
+  let selectedTone = 'chill';
+
+  // Style buttons
+  document.querySelectorAll('.style-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedStyle = btn.dataset.style;
+    });
+  });
+
+  // Tone buttons
+  document.querySelectorAll('.tone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedTone = btn.dataset.tone;
+    });
+  });
+
+  // Char count
+  const chatInput = document.getElementById('chatInput');
+  chatInput.addEventListener('input', () => {
+    document.getElementById('charCount').textContent = chatInput.value.length;
+  });
+
+  // Style modifier prompts
+  const stylePrompts = {
+    'short':   'Keep replies very short and casual, like a real text (max 1 sentence). No long words.',
+    'emojis':  'Use lots of emojis naturally in every reply. Make it expressive and fun.',
+    'proper':  'Use proper grammar and full sentences. Sound articulate but still conversational.',
+    'gen-z':   'Use Gen Z slang (lowkey, ngl, fr fr, bussin, slay, no cap, etc.) naturally. Sound like a TikTok teen.',
+    'lowkey':  'Be laid-back, use short understated replies. Low energy but cool.',
+    'savage':  'Be blunt, no filter, edgy but not mean. Keep it real and bold.',
+  };
+
+  // Tone emoji map
+  const toneEmoji = {
+    chill: '😎', funny: '😂', serious: '🧠', flirty: '😉', savage: '💀', dry: '🥱'
+  };
+
+  async function generateReplies() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const message = chatInput.value.trim();
+
+    if (!apiKey) {
+      showToast('🔑 Please enter your OpenAI API key!', '#ef4444');
+      document.getElementById('apiKey').focus();
+      return;
+    }
+    if (!message) {
+      showToast('💬 Paste a message first!', '#f59e0b');
+      chatInput.focus();
+      return;
+    }
+
+    // UI state
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('repliesSection').classList.remove('visible');
+    document.getElementById('loading').classList.add('visible');
+
+    const styleNote = stylePrompts[selectedStyle];
+    const tones = ['chill', 'funny', 'serious'];
+
+    // Build prompt
+    const systemPrompt = `You are a texting assistant helping someone reply to a message. ${styleNote}
+You will generate 3 reply options for the given message, each in a different tone: chill, funny, and serious.
+Respond ONLY with a valid JSON object in this exact format:
+{
+  "chill": "reply text here",
+  "funny": "reply text here",
+  "serious": "reply text here"
+}
+No explanation, no extra text. Just the JSON.`;
+
+    const userPrompt = `The message I received: "${message}"
+My preferred tone/vibe: ${selectedTone}
+Generate 3 reply variations (chill, funny, serious). Lean toward the "${selectedTone}" vibe but still provide all 3.`;
+
+    try {
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.9,
+          max_tokens: 300
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || 'API error');
+      }
+
+      const data = await response.json();
+      const raw = data.choices[0].message.content.trim();
+
+      // Parse JSON
+      const parsed = JSON.parse(raw);
+
+      renderReplies(parsed);
+    } catch (err) {
+      console.error(err);
+      showToast('❌ ' + (err.message || 'Something went wrong'), '#ef4444');
+    } finally {
+      document.getElementById('genBtn').disabled = false;
+      document.getElementById('loading').classList.remove('visible');
+    }
+  }
+
+  function renderReplies(replies) {
+    const container = document.getElementById('replyCards');
+    container.innerHTML = '';
+
+    const types = ['chill', 'funny', 'serious'];
+    const labels = { chill: 'Chill 😎', funny: 'Funny 😂', serious: 'Serious 🧠' };
+    const colors = { chill: 'var(--chill)', funny: 'var(--funny)', serious: 'var(--serious)' };
+
+    types.forEach(type => {
+      if (!replies[type]) return;
+
+      const card = document.createElement('div');
+      card.className = 'reply-card';
+      card.dataset.type = type;
+      card.innerHTML = `
+        <div class="reply-left">
+          <div class="reply-type" style="color:${colors[type]}">${labels[type]}</div>
+          <div class="reply-text">${escapeHtml(replies[type])}</div>
+        </div>
+        <button class="copy-btn" onclick="copyReply(this, '${escapeAttr(replies[type])}')" title="Copy">📋</button>
+      `;
+
+      // Click whole card to copy
+      card.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('copy-btn')) {
+          copyReply(card.querySelector('.copy-btn'), replies[type]);
+        }
+      });
+
+      container.appendChild(card);
+
+      // Animate in
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(10px)';
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, types.indexOf(type) * 80);
+    });
+
+    document.getElementById('repliesSection').classList.add('visible');
+    document.getElementById('repliesSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copyReply(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const card = btn.closest('.reply-card');
+      card.classList.add('copied');
+      btn.textContent = '✅';
+      showToast('✅ Copied! Go paste it 😎');
+      setTimeout(() => {
+        card.classList.remove('copied');
+        btn.textContent = '📋';
+      }, 2000);
+    });
+  }
+
+  function showToast(msg, color = '#22c55e') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = color;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escapeAttr(str) {
+    return str.replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\n/g,' ');
+  }
+
+  // Enter key shortcut
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.ctrlKey) generateReplies();
+  });
+</script>
+</body>
+</html>
